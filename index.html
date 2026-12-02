@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#141916">
+  <meta name="description" content="هم‌ترازی عکس‌های مراحل نقاشی و ساخت تایم‌لپس، روی دستگاه خودتان.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; media-src blob:; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'">
+  <title>بوم‌به‌بوم | استودیوی تایم‌لپس</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23c6f49b'/%3E%3Cpath d='M10 10h20v20H10zM15 15h10v10H15z' fill='none' stroke='%231b2a12' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="./" aria-label="بوم‌به‌بوم، خانه"><span class="brand-icon" aria-hidden="true">▧</span><span>بوم‌به‌بوم<small>استودیوی تایم‌لپس نقاشی</small></span></a>
+    <div class="header-actions"><span class="privacy">پردازش روی دستگاه شما</span><button id="help" class="quiet">راهنما</button><button id="language" lang="en">English</button></div>
+  </header>
+  <main>
+    <div class="intro"><div><p class="eyebrow">هر مرحله، بخشی از داستان</p><h1>نقاشی‌ات را به حرکت درآور.</h1><p>عکس‌ها را بچین، کادرها را یکی کن و روند خلق اثرت را به اشتراک بگذار.</p></div><div class="project-actions"><button id="loadProject">باز کردن پروژه</button><button id="saveProject" disabled>ذخیرهٔ پروژه</button></div></div>
+    <input id="projectInput" type="file" accept=".json,application/json" hidden>
+    <fieldset id="workspace">
+      <div class="layout">
+        <aside class="panel library">
+          <div class="panel-head"><h2>عکس‌های شما</h2><span id="count" class="pill">۰ عکس</span></div>
+          <button class="dropzone" id="addFiles"><span class="plus">＋</span><strong>افزودن عکس‌ها</strong><span>یا عکس‌ها را اینجا رها کنید</span><small>JPG · PNG · WEBP</small></button>
+          <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+          <div class="library-tools"><button id="sort" class="quiet" disabled>مرتب‌سازی با نام</button><button id="reverse" class="quiet" disabled>برعکس کردن</button></div>
+          <div id="photoList" class="photo-list" aria-label="ترتیب عکس‌ها"><div class="empty-list">داستان با اولین عکس شروع می‌شود.</div></div>
+          <div id="photoActions" class="photo-actions" hidden><button id="earlier" title="انتقال به مرحلهٔ قبل">زودتر</button><button id="later" title="انتقال به مرحلهٔ بعد">دیرتر</button><button id="remove" class="danger">حذف عکس</button></div>
+        </aside>
+        <section class="panel editor">
+          <div class="editor-head"><div class="tabs" role="group" aria-label="حالت نمایش"><button id="editMode" class="active">چهار گوشهٔ بوم</button><button id="previewMode" disabled>پیش‌نمایش هم‌تراز</button></div><span id="photoName" class="filename">هنوز عکسی انتخاب نشده</span></div>
+          <div id="stage" class="stage">
+            <div id="welcome" class="welcome"><div class="canvas-illustration" aria-hidden="true"><div class="art-back"></div><div class="art-front"><i class="sun"></i><i class="hill one"></i><i class="hill two"></i><i class="stem"></i><i class="leaf"></i></div><span class="corner tl"></span><span class="corner br"></span></div><h2>از عکس‌های پراکنده، یک روایت پیوسته.</h2><p>عکس‌های مراحل نقاشی را اضافه کنید.<br>آخرین عکس، مرجع اولیهٔ هم‌ترازی خواهد بود.</p><button id="start" class="primary">انتخاب عکس‌ها</button></div>
+            <canvas id="editorCanvas" tabindex="0" aria-label="ویرایش چهار گوشهٔ بوم؛ کلیدهای جهت برای جابه‌جایی گوشهٔ انتخابی" hidden></canvas>
+            <canvas id="previewCanvas" aria-label="پیش‌نمایش عکس‌های هم‌تراز" hidden></canvas>
+            <span id="frameBadge" class="frame-badge" hidden></span>
+          </div>
+          <div id="cornerControls" class="corner-controls" hidden>
+            <div class="editor-hint"><span id="cornerHint">گوشه‌ها را روی چهار گوشهٔ خود بوم بکشید.</span><button id="resetCorners" class="quiet">بازنشانی گوشه‌ها</button></div>
+            <div class="corner-buttons" role="group" aria-label="انتخاب گوشه"><button data-corner="0" class="active">بالا چپ</button><button data-corner="1">بالا راست</button><button data-corner="2">پایین راست</button><button data-corner="3">پایین چپ</button></div>
+            <details class="precise"><summary>تنظیم دقیق مختصات (درصد تصویر)</summary><div id="coordinates"></div></details>
+            <div class="confirm-row"><label><input id="reference" type="checkbox"> این عکس، مرجع هم‌ترازی باشد</label><button id="confirmCorners" class="primary">تأیید چهار گوشه</button></div>
+          </div>
+          <div id="playback" class="playback" hidden><button id="play">پخش پیش‌نمایش</button><input id="scrub" aria-label="مرحلهٔ نقاشی" type="range" min="0" max="0" value="0"><span id="frameNumber"></span></div>
+          <div class="editor-footer"><span id="alignmentSummary">ابتدا عکس‌ها را اضافه کنید.</span><button id="autoAlign" class="primary" disabled>هم‌ترازی خودکار</button></div>
+        </section>
+        <aside class="panel settings">
+          <div class="panel-head"><h2>ویدیوی نهایی</h2><span class="pill">بدون واترمارک</span></div>
+          <label class="field">نسبت واقعی بوم<select id="ratio"><option value="0.8">عمودی ۴:۵</option><option value="0.75">عمودی ۳:۴</option><option value="0.6666666667">عمودی ۲:۳</option><option value="1">مربع ۱:۱</option><option value="1.25">افقی ۵:۴</option><option value="1.3333333333">افقی ۴:۳</option><option value="1.5">افقی ۳:۲</option><option value="custom">دلخواه</option></select></label>
+          <div id="customRatio" class="two-fields" hidden><label>عرض بوم<input id="ratioW" type="number" min="1" max="10000" value="40"></label><label>ارتفاع بوم<input id="ratioH" type="number" min="1" max="10000" value="50"></label></div>
+          <p class="small-note">نسبت را مطابق خود نقاشی انتخاب کنید تا تصویر کشیده نشود.</p>
+          <label class="field">کیفیت خروجی<select id="resolution"><option value="1080">۱۰۸۰ پیکسل · ضلع بلند</option><option value="720">۷۲۰ پیکسل · سریع‌تر</option><option value="1440">۱۴۴۰ پیکسل · بزرگ‌تر</option></select></label>
+          <div class="divider"></div>
+          <label class="field">زمان هر عکس <span class="unit">ثانیه</span><input id="hold" type="number" min="0.2" max="10" step="0.1" value="0.8"></label>
+          <label class="field">تغییر بین عکس‌ها<select id="transition"><option value="0.3">محو آرام · ۰٫۳ ثانیه</option><option value="0.6">محو آهسته · ۰٫۶ ثانیه</option><option value="0">تعویض مستقیم</option></select></label>
+          <label class="field">مکث پایان <span class="unit">ثانیه</span><input id="endHold" type="number" min="0" max="10" step="0.5" value="2"></label>
+          <label class="check"><input id="reveal" type="checkbox" checked><span>نمایش کامل اثر در پایان</span></label>
+          <p class="small-note">برای کادر ثابت، بخش مشترک عکس‌ها برش می‌خورد. در پایان، نمای کامل بوم دیده می‌شود.</p>
+          <div class="export-summary"><span>زمان تقریبی</span><strong id="duration">—</strong></div>
+          <button id="export" class="primary export" disabled>ساخت و دانلود MP4</button>
+          <p id="codecNote" class="small-note">۳۰ فریم در ثانیه · بدون صدا</p>
+        </aside>
+      </div>
+    </fieldset>
+    <div id="statusBox" class="status-box" role="status" aria-live="polite"><span id="status">در حال آماده‌سازی ابزار…</span><progress id="progress" max="1" value="0" hidden></progress><button id="cancel" class="quiet" hidden>لغو ساخت ویدیو</button></div>
+    <section id="result" class="panel result" hidden><div><p class="eyebrow">آمادهٔ اشتراک‌گذاری</p><h2>داستان نقاشی شما آماده است.</h2><a id="download" class="button primary" download="painting-timelapse.mp4">دانلود ویدیو</a><p id="resultInfo" class="small-note"></p></div><video id="video" controls playsinline></video></section>
+    <footer>عکس‌ها و پروژه روی دستگاه شما پردازش می‌شوند. برای نگهداری کار، «ذخیرهٔ پروژه» را بزنید.<span>ساخته‌شده برای لحظه‌های خلق</span></footer>
+  </main>
+  <dialog id="guide"><button id="closeHelp" class="quiet close">بستن</button><p class="eyebrow">یک مسیر ساده</p><h2>از عکس تا تایم‌لپس</h2><ol><li>عکس‌ها را اضافه کنید و با «زودتر» و «دیرتر» ترتیب مراحل را تنظیم کنید.</li><li>در عکس مرجع، چهار دستگیره را روی گوشه‌های خود بوم بگذارید و تأیید کنید. ترتیب گوشه‌ها: بالا چپ، بالا راست، پایین راست، پایین چپ.</li><li>هم‌ترازی خودکار را اجرا کنید. عکس‌های بدون جزئیات مشترک را با چهار گوشه دستی تنظیم کنید. نتیجهٔ خودکار را هم در پیش‌نمایش مرور کنید.</li><li>نسبت واقعی بوم و سرعت را تنظیم کنید، پیش‌نمایش را ببینید و MP4 بسازید.</li></ol><p>پروژهٔ ذخیره‌شده، عکس‌های بهینه‌شده و تنظیمات را در یک فایل نگه می‌دارد. فایل‌های اصلی تغییر نمی‌کنند. عکس‌ها با ضلع بلند حداکثر ۱۶۰۰ پیکسل پردازش می‌شوند؛ حداکثر ۸۰ عکس.</p><p>برای گوشه‌های بیرون از عکس، از مختصات دقیق استفاده کنید. اگر هم‌پوشانی کافی نباشد، ابزار درخواست اصلاح می‌کند. تغییر نور و بازتاب روی بوم به‌صورت خودکار حذف نمی‌شود.</p><p>برای خروجی MP4 از Chrome یا Edge به‌روز روی رایانه استفاده کنید. اگر مرورگر از MP4 پشتیبانی نکند، خروجی WebM امتحان می‌شود.</p></dialog>
+</body>
+</html>

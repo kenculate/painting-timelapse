@@ -78,7 +78,7 @@ const en={
  'پردازش این عکس ناموفق بود؛ گوشه‌ها را دستی تنظیم کنید.':'This photo could not be processed. Set its corners manually.'
 };
 const reverse=new Map(Object.entries(en).map(([fa,en])=>[en,fa]));
-let language='fa';try{language=localStorage.getItem('painting-timelapse-language')==='en'?'en':'fa';}catch{}
+let language='en';try{language=localStorage.getItem('painting-timelapse-language')==='fa'?'fa':'en';}catch{}
 const patterns=[
  [/^([\d۰-۹٬٫.]+) عکس$/u,m=>`${digits(m[1])} photos`],
  [/^([\d۰-۹٬٫.]+) عکس نیاز به تنظیم دارد\.$/u,m=>`${digits(m[1])} photos need adjustment.`],
